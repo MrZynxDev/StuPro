@@ -1,4 +1,4 @@
-import { state, setPref, addSubject, deleteSubject, updateSubjectColor, signOut } from '../store.js';
+import { state, setPref, addSubject, deleteSubject, updateSubjectColor, signOut, updatePassword } from '../store.js';
 import { hasSupabase } from '../supabase.js';
 import { esc, REMINDERS } from '../utils.js';
 import { icons } from '../icons.js';
@@ -67,6 +67,10 @@ export function renderSettings() {
       ${
         hasSupabase
           ? `<p class="muted">Connecté : ${esc(state.user?.email)}</p>
+             <form class="add-subject" data-password>
+               <input type="password" name="password" minlength="6" required autocomplete="new-password" placeholder="Nouveau mot de passe" />
+               <button class="btn btn-ghost" type="submit">Changer</button>
+             </form>
              <button class="btn btn-ghost" data-logout>${icons.logout} Se déconnecter</button>`
           : `<p class="muted"><strong>Mode démo</strong> : les données sont enregistrées uniquement dans ce navigateur.
              Configure Supabase (voir README) pour synchroniser téléphone et laptop.</p>`
@@ -121,4 +125,17 @@ export function bindSettings(root, rerender) {
   });
 
   root.querySelector('[data-logout]')?.addEventListener('click', () => signOut());
+  root.querySelector('[data-password]')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('[type=submit]');
+    btn.disabled = true;
+    try {
+      await updatePassword(e.target.password.value);
+      e.target.reset();
+      toast('Mot de passe modifié ✓');
+    } catch (err) {
+      toast(/should be at least/i.test(err.message) ? '6 caractères minimum.' : /different from the old/i.test(err.message) ? "C'est déjà ton mot de passe actuel." : 'Erreur : ' + err.message);
+    }
+    btn.disabled = false;
+  });
 }

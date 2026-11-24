@@ -106,6 +106,11 @@ export async function signUp(email, password) {
   if (!data.session) throw new Error('Compte créé, mais la confirmation par e-mail est encore active côté Supabase.');
 }
 
+export async function updatePassword(password) {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw error;
+}
+
 export async function signOut() {
   if (hasSupabase) await supabase.auth.signOut();
 }
