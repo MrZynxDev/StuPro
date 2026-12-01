@@ -8,8 +8,8 @@ import { renderLogin, bindLogin } from './views/login.js';
 import { openItemForm } from './components/itemForm.js';
 import { registerSW, startLocalReminders } from './notifications.js';
 import { celebrate } from './mascot.js';
+import { owlSvg } from './components/owl.js';
 import { icons } from './icons.js';
-import { esc } from './utils.js';
 
 const root = document.getElementById('root');
 
@@ -29,16 +29,16 @@ const STATUS = { sync: 'Synchronisé', offline: 'Hors ligne', demo: 'Démo (loca
 let shellReady = false;
 
 function renderShell() {
-  const initial = (hasSupabase ? state.user?.email || 'S' : 'S').trim().charAt(0).toUpperCase();
+  const logo = `<div class="avatar owl-logo" aria-hidden="true">${owlSvg('happy')}</div>`;
   root.innerHTML = `
   <div class="app">
     <header class="topbar">
-      <div class="avatar" aria-hidden="true">${esc(initial)}</div>
+      ${logo}
       <h1 class="title"></h1>
       <span class="status"></span>
     </header>
     <nav class="tabbar" aria-label="Navigation">
-      <div class="brand"><div class="avatar">${esc(initial)}</div><span>StuPro</span></div>
+      <div class="brand">${logo}<span>StuPro</span></div>
       ${Object.entries(TABS)
         .map(([k, t]) => `<a href="#${k}" class="tab" data-tab="${k}">${t.icon}<span>${t.label}</span></a>`)
         .join('')}

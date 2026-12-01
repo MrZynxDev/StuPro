@@ -1282,3 +1282,18 @@ button.bubble:hover {
 .day-full .btn {
   color: var(--text);
 }
+
+/* ---------- Logo : Plume ---------- */
+.avatar.owl-logo {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-2));
+  border: 1.5px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  overflow: hidden;
+}
+.owl-logo .owl {
+  width: 34px;
+  height: 34px;
+  margin-top: 4px;
+}
+.owl-logo .owl-bob {
+  animation: none;
+}
