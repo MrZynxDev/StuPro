@@ -5,7 +5,7 @@ import { icons } from '../icons.js';
 /** Carte d'un élément. `showDate` pour la liste des tâches. */
 export function itemCard(item, { showDate = false } = {}) {
   const color = subjectColor(item.subject);
-  const meta = [item.subject, showDate ? `${relativeDay(item.date)} · ${formatLongDate(item.date)}` : null, formatTime(item.time)]
+  const meta = [isMissed(item) ? 'Pas fait' : null, item.subject, showDate ? `${relativeDay(item.date)} · ${formatLongDate(item.date)}` : null, formatTime(item.time)]
     .filter(Boolean)
     .map(esc)
     .join(' · ');

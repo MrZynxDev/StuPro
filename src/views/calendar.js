@@ -65,12 +65,12 @@ export function renderCalendar() {
       .slice(0, 2)
       .map(
         (it) =>
-          `<span class="chip ${it.done ? 'is-done' : ''} ${isMissed(it) ? 'is-missed' : ''} ${it.type === 'examen' ? 'chip-exam' : ''}" style="--subject:${esc(subjectColor(it.subject))}">${esc(it.subject || it.title)}</span>`,
+          `<span class="chip ${it.done ? 'is-done' : ''} ${isMissed(it) ? 'is-missed' : ''} ${it.type === 'examen' ? 'chip-exam' : ''}" style="--subject:${esc(subjectColor(it.subject))}">${it.done ? '<b class="mark">✓</b>' : isMissed(it) ? '<b class="mark">✗</b>' : ''}<span class="chip-text">${esc(it.subject || it.title)}</span></span>`,
       )
       .join('');
     const dots = list
       .slice(0, 4)
-      .map((it) => `<i style="--subject:${esc(subjectColor(it.subject))}" class="${it.done ? 'is-done' : ''} ${isMissed(it) ? 'is-missed' : ''}"></i>`)
+      .map((it) => `<i style="--subject:${esc(subjectColor(it.subject))}" class="${it.done ? 'is-done' : ''} ${isMissed(it) ? 'is-missed' : ''}">${isMissed(it) ? '✗' : ''}</i>`)
       .join('');
     cells += `<button class="day ${outside ? 'outside' : ''} ${key === today ? 'today' : ''} ${key === ui.selected ? 'selected' : ''}"
         data-date="${key}" aria-label="${formatLongDate(key)}, ${pluralItems(list.length)}">
