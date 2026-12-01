@@ -1208,3 +1208,40 @@ button.bubble:hover {
   .owl { width: 84px; height: 84px; }
   .bubble { font-size: 16px; }
 }
+
+/* ---------- Tâche passée non faite (X) ---------- */
+.card.is-missed .check {
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.card.is-missed .check:hover {
+  border-color: var(--accent);
+}
+.card.is-missed .card-meta {
+  color: var(--danger);
+}
+.dots i.is-missed {
+  background: var(--danger);
+}
+.chip.is-missed {
+  border-left-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+}
+
+/* ---------- Jour plein ---------- */
+.day-full {
+  margin: -6px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--exam) 14%, var(--surface-2));
+  color: var(--exam);
+  font-size: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.day-full .btn {
+  color: var(--text);
+}

@@ -1,5 +1,5 @@
 import { supabase, hasSupabase } from './supabase.js';
-import { computeTimes, PALETTE } from './utils.js';
+import { computeTimes, PALETTE, todayKey, addDays } from './utils.js';
 
 const LS_ITEMS = 'stupro:items';
 const LS_SUBJECTS = 'stupro:subjects';
@@ -220,6 +220,47 @@ export async function saveItemWithParts(input, partDates) {
     .insert(parts.map((p, i) => ({ ...p, parent_id: data.id, part: i + 1, parts: n, user_id: state.user.id })));
   if (res.error) throw res.error;
   return load();
+}
+
+/* ---------- Limite par jour ---------- */
+export const DAY_LIMIT = 2; // 2 choses (devoirs / révisions) par jour, les examens ne comptent pas
+
+/** Un élément occupe une place ce jour-là ? (pas les examens, ni l'échéance d'un devoir découpé) */
+function takesSlot(i) {
+  return i.type !== 'examen' && !(i.parts && !i.parent_id);
+}
+
+/** Nombre de choses déjà prévues ce jour-là (hors `excludeId`). */
+export function dayLoad(date, excludeId = null) {
+  return state.items.filter((i) => i.date === date && i.id !== excludeId && takesSlot(i)).length;
+}
+
+export function freeSlots(date, excludeId = null) {
+  return Math.max(0, DAY_LIMIT - dayLoad(date, excludeId));
+}
+
+/** Jour libre le plus proche : d'abord avant (jusqu'à aujourd'hui), sinon après. */
+export function nearestFreeDay(date, excludeId = null) {
+  const today = todayKey();
+  for (let d = addDays(date, -1); d >= today; d = addDays(d, -1)) if (freeSlots(d, excludeId)) return d;
+  for (let i = 1, d = addDays(date, 1); i <= 60; i++, d = addDays(d, 1)) if (freeSlots(d, excludeId)) return d;
+  return null;
+}
+
+/**
+ * Jours pour `n` parties avant l'échéance, en sautant les jours pleins.
+ * Sans `startKey` : les jours libres juste avant l'échéance ; sinon à partir de `startKey`.
+ */
+export function planParts(dueKey, n, startKey = null) {
+  const today = todayKey();
+  const last = addDays(dueKey, -1);
+  const dates = [];
+  if (!startKey) {
+    for (let d = last; d >= today && dates.length < n; d = addDays(d, -1)) if (freeSlots(d)) dates.unshift(d);
+  } else {
+    for (let d = startKey; d <= last && dates.length < n; d = addDays(d, 1)) if (freeSlots(d)) dates.push(d);
+  }
+  return dates;
 }
 
 /** Parties d'un élément principal. */

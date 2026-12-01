@@ -1,4 +1,4 @@
-import { esc, formatTime, relativeDay, formatLongDate, TYPES, PRIORITIES, daysBetween, todayKey } from '../utils.js';
+import { esc, formatTime, relativeDay, formatLongDate, TYPES, PRIORITIES, daysBetween, todayKey, isMissed } from '../utils.js';
 import { subjectColor, partsOf } from '../store.js';
 import { icons } from '../icons.js';
 
@@ -16,6 +16,7 @@ export function itemCard(item, { showDate = false } = {}) {
     if (n >= 0) countdown = `<span class="countdown">${n === 0 ? 'J-J' : `J-${n}`}</span>`;
   }
 
+  const missed = isMissed(item);
   let partTag = '';
   if (item.parent_id && item.part) partTag = `<span class="tag tag-part">${item.part}/${item.parts}</span>`;
   else if (item.parts) {
@@ -25,8 +26,8 @@ export function itemCard(item, { showDate = false } = {}) {
   }
 
   return `
-  <article class="card ${item.done ? 'is-done' : ''}" data-id="${esc(item.id)}" style="--subject:${esc(color)}">
-    <button class="check" data-action="toggle" aria-label="${item.done ? 'Marquer comme non fait' : 'Marquer comme fait'}" aria-pressed="${item.done}">${icons.check}</button>
+  <article class="card ${item.done ? 'is-done' : ''} ${missed ? 'is-missed' : ''}" data-id="${esc(item.id)}" style="--subject:${esc(color)}">
+    <button class="check" data-action="toggle" aria-label="${item.done ? 'Marquer comme non fait' : missed ? 'Pas fait — marquer comme fait' : 'Marquer comme fait'}" aria-pressed="${item.done}">${missed ? icons.cross : icons.check}</button>
     <div class="card-body" data-action="edit">
       <div class="card-title">${esc(item.title)}</div>
       <div class="card-meta">${meta || TYPES[item.type].label}</div>

@@ -1,5 +1,5 @@
-import { esc, TYPES, PRIORITIES, REMINDERS, todayKey, splitDates, defaultSplitStart, formatLongDate, fromKey } from '../utils.js';
-import { state, saveItem, saveItemWithParts, deleteItem, partsOf } from '../store.js';
+import { esc, TYPES, PRIORITIES, REMINDERS, todayKey, daysBetween, formatLongDate, fromKey } from '../utils.js';
+import { state, saveItem, saveItemWithParts, deleteItem, partsOf, DAY_LIMIT, freeSlots, nearestFreeDay, planParts } from '../store.js';
 import { icons } from '../icons.js';
 import { toast } from './toast.js';
 
@@ -85,13 +85,19 @@ function bindSplit(form) {
 
     const n = Math.min(14, Math.max(2, Number(form.parts.value) || 2));
     const due = form.date.value;
-    // Tant que l'utilisateur n'a pas choisi le début, on prend les n jours juste avant l'échéance
-    if (!startTouched && due) form.split_start.value = defaultSplitStart(due, n);
-    const start = form.split_start.value || todayKey();
-    const { dates, available } = splitDates(start, due, n);
-    if (!due || available === 0) msg.textContent = 'La date limite doit être après le jour de début.';
-    else if (dates.length < n) msg.textContent = `Seulement ${available} jour${available > 1 ? 's' : ''} avant la date limite : ${dates.length} partie${dates.length > 1 ? 's' : ''}.`;
-    else msg.textContent = `${dates.length} jours de suite, du ${formatShort(dates[0])} au ${formatShort(dates[dates.length - 1])} · tu peux changer les dates.`;
+    const start = startTouched ? form.split_start.value : null;
+    // Sans début choisi : les jours libres juste avant l'échéance (les jours pleins sont sautés)
+    const dates = due ? planParts(due, n, start) : [];
+    if (!startTouched && dates.length) form.split_start.value = dates[0];
+    const skipped = dates.length ? daysBetween(dates[0], dates[dates.length - 1]) + 1 - dates.length : 0;
+    if (!due || (start && start >= due)) msg.textContent = 'La date limite doit être après le jour de début.';
+    else if (!dates.length) msg.textContent = `Aucun jour libre avant la date limite (${DAY_LIMIT} choses max par jour).`;
+    else if (dates.length < n)
+      msg.textContent = `Seulement ${dates.length} jour${dates.length > 1 ? 's' : ''} libre${dates.length > 1 ? 's' : ''} avant la date limite (${DAY_LIMIT} choses max par jour).`;
+    else
+      msg.textContent = `${dates.length} jours${skipped ? '' : ' de suite'}, du ${formatShort(dates[0])} au ${formatShort(dates[dates.length - 1])}${
+        skipped ? ` · ${skipped} jour${skipped > 1 ? 's' : ''} déjà plein${skipped > 1 ? 's' : ''} sauté${skipped > 1 ? 's' : ''}` : ''
+      }.`;
     msg.classList.toggle('warn', dates.length < n);
 
     list.innerHTML = dates
@@ -114,6 +120,34 @@ function bindSplit(form) {
     if (box.hidden || !toggle.checked) return null;
     return [...list.querySelectorAll('input')].map((i) => i.value).filter(Boolean).sort();
   };
+}
+
+/** Avertit quand le jour choisi a déjà ses 2 choses ; renvoie une fonction « le jour est plein ? ». */
+function bindDayLimit(form, item, splitActive) {
+  const box = form.querySelector('[data-full]');
+  const isDeadlineOnly = item && item.parts && !item.parent_id;
+  const fmt = (k) => fromKey(k).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  function check() {
+    const t = form.querySelector('[name=type]:checked').value;
+    const date = form.date.value;
+    const full = Boolean(date) && t !== 'examen' && !isDeadlineOnly && !splitActive() && freeSlots(date, item?.id) === 0;
+    box.hidden = !full;
+    if (full) {
+      const alt = nearestFreeDay(date, item?.id);
+      box.innerHTML = `<span>⚠️ Ce jour a déjà ${DAY_LIMIT} choses prévues (maximum ${DAY_LIMIT} par jour).</span>${
+        alt ? `<button type="button" class="btn btn-ghost btn-sm" data-move="${alt}">Mettre le ${fmt(alt)}</button>` : ''
+      }`;
+      box.querySelector('[data-move]')?.addEventListener('click', (e) => {
+        form.date.value = e.currentTarget.dataset.move;
+        form.date.dispatchEvent(new Event('change'));
+      });
+    }
+    return full;
+  }
+  form.querySelectorAll('[name=type], [name=date], [name=split]').forEach((el) => el.addEventListener('change', check));
+  check();
+  return check;
 }
 
 /** Ouvre le formulaire. `item` pour éditer, sinon `date` pour pré-remplir. */
@@ -165,6 +199,8 @@ export function openItemForm({ item = null, date = todayKey() } = {}) {
       </label>
     </div>
 
+    <p class="day-full" data-full hidden></p>
+
     ${item ? partsInfo(item) : splitSection()}
 
     <div class="field">
@@ -213,7 +249,9 @@ export function openItemForm({ item = null, date = todayKey() } = {}) {
     }
   });
 
-  const getPartDates = bindSplit(dialog.querySelector('form'));
+  const form = dialog.querySelector('form');
+  const getPartDates = bindSplit(form);
+  const isDayFull = bindDayLimit(form, item, () => Boolean(!item && getPartDates()));
 
   dialog.querySelector('form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -230,6 +268,14 @@ export function openItemForm({ item = null, date = todayKey() } = {}) {
     };
     const partDates = item ? null : getPartDates();
     if (partDates && partDates.length < 1) return toast('Choisis au moins un jour avant la date limite.');
+    if (!partDates && isDayFull()) return toast(`Ce jour est plein : ${DAY_LIMIT} choses maximum.`);
+    if (partDates) {
+      // Dates modifiées à la main : on vérifie qu'aucun jour ne dépasse la limite
+      const count = {};
+      partDates.forEach((d) => (count[d] = (count[d] || 0) + 1));
+      const over = Object.keys(count).find((d) => count[d] > freeSlots(d));
+      if (over) return toast(`Le ${formatLongDate(over)} est plein : ${DAY_LIMIT} choses maximum par jour.`);
+    }
 
     const btn = e.target.querySelector('[type=submit]');
     btn.disabled = true;

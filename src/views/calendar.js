@@ -1,5 +1,5 @@
 import { state, subjectColor } from '../store.js';
-import { esc, toKey, fromKey, todayKey, formatMonth, formatLongDate, pluralItems, relativeDay } from '../utils.js';
+import { esc, toKey, fromKey, todayKey, formatMonth, formatLongDate, pluralItems, relativeDay, isMissed } from '../utils.js';
 import { itemCard } from '../components/itemCard.js';
 import { owlSvg } from '../components/owl.js';
 import { currentMessage, nextMessage } from '../mascot.js';
@@ -65,12 +65,12 @@ export function renderCalendar() {
       .slice(0, 2)
       .map(
         (it) =>
-          `<span class="chip ${it.done ? 'is-done' : ''} ${it.type === 'examen' ? 'chip-exam' : ''}" style="--subject:${esc(subjectColor(it.subject))}">${esc(it.subject || it.title)}</span>`,
+          `<span class="chip ${it.done ? 'is-done' : ''} ${isMissed(it) ? 'is-missed' : ''} ${it.type === 'examen' ? 'chip-exam' : ''}" style="--subject:${esc(subjectColor(it.subject))}">${esc(it.subject || it.title)}</span>`,
       )
       .join('');
     const dots = list
       .slice(0, 4)
-      .map((it) => `<i style="--subject:${esc(subjectColor(it.subject))}" class="${it.done ? 'is-done' : ''}"></i>`)
+      .map((it) => `<i style="--subject:${esc(subjectColor(it.subject))}" class="${it.done ? 'is-done' : ''} ${isMissed(it) ? 'is-missed' : ''}"></i>`)
       .join('');
     cells += `<button class="day ${outside ? 'outside' : ''} ${key === today ? 'today' : ''} ${key === ui.selected ? 'selected' : ''}"
         data-date="${key}" aria-label="${formatLongDate(key)}, ${pluralItems(list.length)}">

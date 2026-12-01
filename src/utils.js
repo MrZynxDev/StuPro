@@ -84,21 +84,9 @@ export function computeTimes(date, time, remindMinutes) {
   return { due_at: due.toISOString(), remind_at: remind ? remind.toISOString() : null };
 }
 
-/**
- * `n` jours consécutifs à partir de `startKey`, sans dépasser la veille de `dueKey`.
- * Renvoie { dates, available } — `dates` peut contenir moins de `n` jours s'il n'y a pas assez de place.
- */
-export function splitDates(startKey, dueKey, n) {
-  const available = Math.max(0, daysBetween(startKey, dueKey)); // jours de start à la veille de due, inclus
-  const count = Math.min(n, available);
-  return { dates: Array.from({ length: count }, (_, i) => addDays(startKey, i)), available };
-}
-
-/** Début par défaut : les `n` derniers jours avant l'échéance (jamais avant aujourd'hui). */
-export function defaultSplitStart(dueKey, n) {
-  const start = addDays(dueKey, -n);
-  const today = todayKey();
-  return start < today ? today : start;
+/** Tâche passée et pas faite (les examens ne comptent pas). */
+export function isMissed(item) {
+  return !item.done && item.type !== 'examen' && item.date < todayKey();
 }
 
 export function pluralItems(n) {

@@ -9,6 +9,7 @@ export const icons = {
   left: svg('<path d="M15 6l-6 6 6 6"/>', 20),
   right: svg('<path d="M9 6l6 6-6 6"/>', 20),
   check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 16),
+  cross: svg('<path d="M7 7l10 10M17 7L7 17"/>', 16),
   close: svg('<path d="M6 6l12 12M18 6L6 18"/>', 22),
   logout: svg('<path d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/>', 22),
   bell: svg('<path d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/>', 20),
