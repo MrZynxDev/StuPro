@@ -440,42 +440,6 @@ input[type='time'] {
   display: grid;
   gap: 24px;
 }
-.next-exam {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2px 12px;
-  text-align: left;
-  padding: 14px 16px 14px 18px;
-  margin-bottom: 16px;
-  border-radius: var(--radius);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--exam) 18%, var(--surface)), var(--surface));
-  border-left: 4px solid var(--exam);
-}
-.next-exam-label {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--exam);
-  font-weight: 600;
-}
-.next-exam-title {
-  grid-row: 2;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.next-exam-when {
-  grid-row: 1 / 3;
-  grid-column: 2;
-  align-self: center;
-  font-family: var(--mono);
-  font-size: 13px;
-  background: var(--surface-3);
-  padding: 6px 10px;
-  border-radius: 8px;
-}
 .cal-head {
   display: flex;
   align-items: center;
@@ -1116,4 +1080,131 @@ input[type='color']::-webkit-color-swatch {
     margin: auto;
     border-radius: 24px;
   }
+}
+
+/* ---------- Plume la chouette ---------- */
+.mascot {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.owl-btn {
+  flex: none;
+  width: 76px;
+  height: 76px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+}
+.owl-btn:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.owl {
+  width: 72px;
+  height: 72px;
+  overflow: visible;
+}
+.owl-bob {
+  transform-origin: 50% 100%;
+  animation: owl-bob 3.2s ease-in-out infinite;
+}
+.owl-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.owl-happy .owl-eyes,
+.owl-worried .owl-eyes,
+.owl-excited .owl-pupils {
+  animation: owl-blink 4.5s infinite;
+}
+.owl-worried .owl-bob {
+  animation-duration: 1.6s;
+}
+.owl-sleepy .owl-bob {
+  animation-duration: 5s;
+}
+.owl-zzz {
+  animation: owl-zzz 2.4s ease-in-out infinite;
+}
+.owl-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: owl-spark 1.4s ease-in-out infinite;
+}
+.mascot.hop .owl {
+  animation: owl-hop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 18px 18px 18px 6px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.mascot.hop .bubble {
+  animation: bubble-in 0.25s ease-out;
+}
+.bubble::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  bottom: 10px;
+  width: 12px;
+  height: 12px;
+  background: var(--surface-2);
+  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  transform: rotate(45deg);
+}
+button.bubble:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+}
+.bubble-text {
+  font-weight: 500;
+}
+.bubble-hint {
+  font-size: 11px;
+  color: var(--faint);
+}
+@keyframes owl-bob {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg) translateY(-1px); }
+}
+@keyframes owl-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@keyframes owl-hop {
+  0% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-14px) scale(1.06); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes owl-zzz {
+  0%, 100% { opacity: 0.3; transform: translateY(2px); }
+  50% { opacity: 1; transform: translateY(-2px); }
+}
+@keyframes owl-spark {
+  0%, 100% { transform: scale(0.8) rotate(0); opacity: 0.6; }
+  50% { transform: scale(1.15) rotate(20deg); opacity: 1; }
+}
+@keyframes bubble-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .owl *, .mascot .owl, .bubble { animation: none !important; }
+}
+@media (min-width: 900px) {
+  .owl-btn { width: 88px; height: 88px; }
+  .owl { width: 84px; height: 84px; }
+  .bubble { font-size: 16px; }
 }

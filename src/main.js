@@ -7,6 +7,7 @@ import { renderSettings, bindSettings } from './views/settings.js';
 import { renderLogin, bindLogin } from './views/login.js';
 import { openItemForm } from './components/itemForm.js';
 import { registerSW, startLocalReminders } from './notifications.js';
+import { celebrate } from './mascot.js';
 import { icons } from './icons.js';
 import { esc } from './utils.js';
 
@@ -55,7 +56,11 @@ function renderShell() {
     const card = e.target.closest('.card');
     if (!actionEl || !card) return;
     const id = card.dataset.id;
-    if (actionEl.dataset.action === 'toggle') toggleDone(id);
+    if (actionEl.dataset.action === 'toggle') {
+      const wasDone = state.items.find((x) => x.id === id)?.done;
+      if (!wasDone && state.prefs.showMascot !== false) celebrate(render);
+      toggleDone(id);
+    }
     else openItemForm({ item: state.items.find((x) => x.id === id) });
   });
   shellReady = true;

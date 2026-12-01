@@ -1,6 +1,8 @@
 import { state, subjectColor } from '../store.js';
 import { esc, toKey, fromKey, todayKey, formatMonth, formatLongDate, pluralItems, relativeDay } from '../utils.js';
 import { itemCard } from '../components/itemCard.js';
+import { owlSvg } from '../components/owl.js';
+import { currentMessage, nextMessage } from '../mascot.js';
 import { icons } from '../icons.js';
 
 export const ui = {
@@ -29,18 +31,18 @@ function sortDay(list) {
   return [...list].sort((a, b) => a.done - b.done || (a.time || '').localeCompare(b.time || ''));
 }
 
-/** Prochain examen non fait : affiché en haut pour voir l'essentiel d'un coup d'œil. */
-function nextExamBanner() {
-  const today = todayKey();
-  const exam = state.items
-    .filter((i) => i.type === 'examen' && !i.done && i.date >= today)
-    .sort((a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || ''))[0];
-  if (!exam) return '';
-  return `<button class="next-exam" data-goto="${esc(exam.date)}" style="--subject:${esc(subjectColor(exam.subject))}">
-    <span class="next-exam-label">Prochain examen</span>
-    <span class="next-exam-title">${esc(exam.title)}${exam.subject ? ` · ${esc(exam.subject)}` : ''}</span>
-    <span class="next-exam-when">${relativeDay(exam.date)}</span>
-  </button>`;
+/** Plume la chouette + sa bulle (remplace l'ancienne bannière « Prochain examen »). */
+function mascotCard() {
+  if (state.prefs.showMascot === false) return '';
+  const m = currentMessage(state);
+  const bubbleTag = m.date ? 'button' : 'div';
+  return `<section class="mascot ${m.hop ? 'hop' : ''}" aria-live="polite">
+    <button class="owl-btn" data-owl aria-label="Plume la chouette : message suivant">${owlSvg(m.mood)}</button>
+    <${bubbleTag} class="bubble" ${m.date ? `data-goto="${esc(m.date)}"` : ''}>
+      <span class="bubble-text">${esc(m.text)}</span>
+      <span class="bubble-hint">Plume 🦉 · touche-moi pour la suite</span>
+    </${bubbleTag}>
+  </section>`;
 }
 
 export function renderCalendar() {
@@ -84,7 +86,7 @@ export function renderCalendar() {
   return `
   <div class="calendar-layout">
     <section class="cal-panel">
-      ${nextExamBanner()}
+      ${mascotCard()}
       <div class="cal-head">
         <h2>${formatMonth(ui.year, ui.month)}</h2>
         <div class="cal-nav">
@@ -128,8 +130,12 @@ export function bindCalendar(root, rerender) {
       rerender();
     }),
   );
-  root.querySelector('.next-exam')?.addEventListener('click', (e) => {
+  root.querySelector('.bubble[data-goto]')?.addEventListener('click', (e) => {
     selectDate(e.currentTarget.dataset.goto);
+    rerender();
+  });
+  root.querySelector('[data-owl]')?.addEventListener('click', () => {
+    nextMessage();
     rerender();
   });
   root.querySelectorAll('[data-cal]').forEach((el) =>

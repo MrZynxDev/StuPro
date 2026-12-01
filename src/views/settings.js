@@ -63,6 +63,16 @@ export function renderSettings() {
     </section>
 
     <section class="panel">
+      <h3>🦉 Plume la chouette</h3>
+      <label class="toggle">
+        <input type="checkbox" data-mascot ${state.prefs.showMascot === false ? '' : 'checked'} />
+        <span class="toggle-ui" aria-hidden="true"></span>
+        <span>Afficher Plume sur le calendrier</span>
+      </label>
+      <p class="hint">Elle te parle de tes examens, de tes retards et de ta journée.</p>
+    </section>
+
+    <section class="panel">
       <h3>Compte</h3>
       ${
         hasSupabase
@@ -106,6 +116,7 @@ export function bindSettings(root, rerender) {
   });
   root.querySelector('[data-notif="test"]')?.addEventListener('click', () => sendTest());
 
+  root.querySelector('[data-mascot]')?.addEventListener('change', (e) => setPref('showMascot', e.target.checked));
   root.querySelector('[data-pref]')?.addEventListener('change', (e) => setPref(e.target.dataset.pref, e.target.value));
 
   root.querySelectorAll('[data-color]').forEach((el) => el.addEventListener('change', () => updateSubjectColor(el.dataset.color, el.value)));
