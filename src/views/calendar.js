@@ -1,5 +1,5 @@
 import { state, subjectColor } from '../store.js';
-import { esc, toKey, fromKey, todayKey, formatMonth, formatLongDate, pluralItems, relativeDay, isMissed } from '../utils.js';
+import { esc, toKey, fromKey, todayKey, formatMonth, formatLongDate, pluralItems, relativeDay, isMissed, daysBetween } from '../utils.js';
 import { itemCard } from '../components/itemCard.js';
 import { owlSvg } from '../components/owl.js';
 import { currentMessage, nextMessage } from '../mascot.js';
@@ -27,8 +27,45 @@ function byDate() {
   return map;
 }
 
+const PRIO_RANK = { haute: 0, moyenne: 1, basse: 2 };
+
+/** Ordre dans un jour : non faits d'abord, examens en tête, puis priorité, puis heure. */
 function sortDay(list) {
-  return [...list].sort((a, b) => a.done - b.done || (a.time || '').localeCompare(b.time || ''));
+  return [...list].sort(
+    (a, b) =>
+      a.done - b.done ||
+      (b.type === 'examen') - (a.type === 'examen') ||
+      PRIO_RANK[a.priority] - PRIO_RANK[b.priority] ||
+      (a.time || '').localeCompare(b.time || ''),
+  );
+}
+
+/** Examen encore à venir (pas fait, pas passé) : il « brûle ». */
+const isHotExam = (it, today) => it.type === 'examen' && !it.done && it.date >= today;
+
+/** Classes communes chip / point : état, type et priorité. */
+function itemClasses(it, today) {
+  const missed = isMissed(it);
+  return [
+    it.done ? 'is-done' : '',
+    missed ? 'is-missed' : '',
+    isHotExam(it, today) ? 'is-exam' : '',
+    !it.done && !missed ? `prio-${it.priority}` : '',
+  ].join(' ');
+}
+
+function chipHtml(it, today) {
+  const mark = it.done ? '✓' : isMissed(it) ? '✗' : isHotExam(it, today) ? '🔥' : '';
+  return `<span class="chip ${itemClasses(it, today)}" style="--subject:${esc(subjectColor(it.subject))}">${
+    mark ? `<b class="mark">${mark}</b>` : ''
+  }<span class="chip-text">${esc(it.subject || it.title)}</span>${
+    it.priority === 'haute' && !it.done && !isMissed(it) ? '<sup class="prio-bang">!</sup>' : ''
+  }</span>`;
+}
+
+function dotHtml(it, today) {
+  const glyph = isMissed(it) ? '✗' : isHotExam(it, today) ? '🔥' : '';
+  return `<i style="--subject:${esc(subjectColor(it.subject))}" class="${itemClasses(it, today)}">${glyph}</i>`;
 }
 
 /** Plume la chouette + sa bulle (remplace l'ancienne bannière « Prochain examen »). */
@@ -61,18 +98,11 @@ export function renderCalendar() {
     const key = toKey(d);
     const list = sortDay(map.get(key) || []);
     const outside = d.getMonth() !== ui.month;
-    const chips = list
-      .slice(0, 2)
-      .map(
-        (it) =>
-          `<span class="chip ${it.done ? 'is-done' : ''} ${isMissed(it) ? 'is-missed' : ''} ${it.type === 'examen' ? 'chip-exam' : ''}" style="--subject:${esc(subjectColor(it.subject))}">${it.done ? '<b class="mark">✓</b>' : isMissed(it) ? '<b class="mark">✗</b>' : ''}<span class="chip-text">${esc(it.subject || it.title)}</span></span>`,
-      )
-      .join('');
-    const dots = list
-      .slice(0, 4)
-      .map((it) => `<i style="--subject:${esc(subjectColor(it.subject))}" class="${it.done ? 'is-done' : ''} ${isMissed(it) ? 'is-missed' : ''}">${isMissed(it) ? '✗' : ''}</i>`)
-      .join('');
-    cells += `<button class="day ${outside ? 'outside' : ''} ${key === today ? 'today' : ''} ${key === ui.selected ? 'selected' : ''}"
+    const chips = list.slice(0, 2).map((it) => chipHtml(it, today)).join('');
+    const dots = list.slice(0, 4).map((it) => dotHtml(it, today)).join('');
+    const exam = list.find((it) => isHotExam(it, today));
+    const fire = exam ? `has-exam ${daysBetween(today, exam.date) <= 3 ? 'exam-soon' : ''}` : '';
+    cells += `<button class="day ${fire} ${outside ? 'outside' : ''} ${key === today ? 'today' : ''} ${key === ui.selected ? 'selected' : ''}"
         data-date="${key}" aria-label="${formatLongDate(key)}, ${pluralItems(list.length)}">
       <span class="day-num">${d.getDate()}</span>
       <span class="chips">${chips}${list.length > 2 ? `<span class="more">+${list.length - 2}</span>` : ''}</span>
@@ -98,6 +128,12 @@ export function renderCalendar() {
       <div class="cal-grid" role="grid">
         ${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d) => `<div class="weekday">${d}</div>`).join('')}
         ${cells}
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><b class="lg-fire">🔥</b> Examen</span>
+        <span><i class="lg-dot"></i> Devoir / Étude</span>
+        <span><i class="lg-dot lg-hot"></i> Important</span>
+        <span><i class="lg-dot lg-low"></i> Peu important</span>
       </div>
     </section>
 

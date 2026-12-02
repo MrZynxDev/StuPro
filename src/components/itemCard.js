@@ -17,6 +17,7 @@ export function itemCard(item, { showDate = false } = {}) {
   }
 
   const missed = isMissed(item);
+  const hotExam = item.type === 'examen' && !item.done && item.date >= todayKey();
   let partTag = '';
   if (item.parent_id && item.part) partTag = `<span class="tag tag-part">${item.part}/${item.parts}</span>`;
   else if (item.parts) {
@@ -26,7 +27,7 @@ export function itemCard(item, { showDate = false } = {}) {
   }
 
   return `
-  <article class="card ${item.done ? 'is-done' : ''} ${missed ? 'is-missed' : ''}" data-id="${esc(item.id)}" style="--subject:${esc(color)}">
+  <article class="card ${item.done ? 'is-done' : ''} ${missed ? 'is-missed' : ''} ${hotExam ? 'is-exam' : ''} ${!item.done && !missed ? `prio-${esc(item.priority)}` : ''}" data-id="${esc(item.id)}" style="--subject:${esc(color)}">
     <button class="check" data-action="toggle" aria-label="${item.done ? 'Marquer comme non fait' : missed ? 'Pas fait — marquer comme fait' : 'Marquer comme fait'}" aria-pressed="${item.done}">${missed ? icons.cross : icons.check}</button>
     <div class="card-body" data-action="edit">
       <div class="card-title">${esc(item.title)}</div>
