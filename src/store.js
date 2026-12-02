@@ -149,6 +149,7 @@ function normalize(input) {
     time: input.time || null,
     priority: input.priority,
     notes: (input.notes || '').trim(),
+    quick: input.type !== 'examen' && Boolean(input.quick),
     remind_minutes_before: remind,
     due_at,
     remind_at,
@@ -195,6 +196,7 @@ export async function saveItemWithParts(input, partDates) {
       date,
       time: '',
       notes: '',
+      quick: false,
       remind_minutes_before: input.remind_minutes_before === '' || input.remind_minutes_before == null ? null : 0, // 8h le jour même
     }),
   );
@@ -225,9 +227,9 @@ export async function saveItemWithParts(input, partDates) {
 /* ---------- Limite par jour ---------- */
 export const DAY_LIMIT = 2; // 2 choses (devoirs / révisions) par jour, les examens ne comptent pas
 
-/** Un élément occupe une place ce jour-là ? (pas les examens, ni l'échéance d'un devoir découpé) */
+/** Un élément occupe une place ce jour-là ? (pas les examens, ni les tâches rapides, ni l'échéance d'un devoir découpé) */
 function takesSlot(i) {
-  return i.type !== 'examen' && !(i.parts && !i.parent_id);
+  return i.type !== 'examen' && !i.quick && !(i.parts && !i.parent_id);
 }
 
 /** Nombre de choses déjà prévues ce jour-là (hors `excludeId`). */

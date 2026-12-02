@@ -77,7 +77,7 @@ function bindSplit(form) {
 
   function recompute() {
     const t = type();
-    box.hidden = !(t in SPLIT_LABELS);
+    box.hidden = !(t in SPLIT_LABELS) || (t !== 'examen' && Boolean(form.quick?.checked));
     if (box.hidden) return;
     box.querySelector('[data-split-label]').textContent = SPLIT_LABELS[t];
     body.hidden = !toggle.checked;
@@ -110,7 +110,7 @@ function bindSplit(form) {
       .join('');
   }
 
-  form.querySelectorAll('[name=type], [name=split], [name=parts], [name=split_start], [name=date]').forEach((el) =>
+  form.querySelectorAll('[name=type], [name=quick], [name=split], [name=parts], [name=split_start], [name=date]').forEach((el) =>
     el.addEventListener(el.type === 'number' ? 'input' : 'change', recompute),
   );
   recompute();
@@ -131,7 +131,10 @@ function bindDayLimit(form, item, splitActive) {
   function check() {
     const t = form.querySelector('[name=type]:checked').value;
     const date = form.date.value;
-    const full = Boolean(date) && t !== 'examen' && !isDeadlineOnly && !splitActive() && freeSlots(date, item?.id) === 0;
+    const quickBox = form.querySelector('[data-quick]');
+    if (quickBox) quickBox.hidden = t === 'examen';
+    const quick = t !== 'examen' && Boolean(form.quick?.checked);
+    const full = Boolean(date) && t !== 'examen' && !quick && !isDeadlineOnly && !splitActive() && freeSlots(date, item?.id) === 0;
     box.hidden = !full;
     if (full) {
       const alt = nearestFreeDay(date, item?.id);
@@ -145,7 +148,7 @@ function bindDayLimit(form, item, splitActive) {
     }
     return full;
   }
-  form.querySelectorAll('[name=type], [name=date], [name=split]').forEach((el) => el.addEventListener('change', check));
+  form.querySelectorAll('[name=type], [name=date], [name=split], [name=quick]').forEach((el) => el.addEventListener('change', check));
   check();
   return check;
 }
@@ -181,6 +184,16 @@ export function openItemForm({ item = null, date = todayKey() } = {}) {
       <span>Titre</span>
       <input name="title" required maxlength="120" placeholder="Ex. Contrôle chapitre 3" value="${esc(v.title)}" autocomplete="off" />
     </label>
+
+    ${
+      item && (item.parts || item.parent_id)
+        ? ''
+        : `<label class="toggle quick-toggle" data-quick>
+      <input type="checkbox" name="quick" ${v.quick ? 'checked' : ''} />
+      <span class="toggle-ui" aria-hidden="true"></span>
+      <span>⚡ Tâche rapide <em>(moins de 30 min · ne compte pas dans les 2 par jour)</em></span>
+    </label>`
+    }
 
     <label class="field">
       <span>Matière</span>
@@ -265,6 +278,7 @@ export function openItemForm({ item = null, date = todayKey() } = {}) {
       priority: f.get('priority'),
       notes: f.get('notes'),
       remind_minutes_before: f.get('remind'),
+      quick: f.get('quick') === 'on',
     };
     const partDates = item ? null : getPartDates();
     if (partDates && partDates.length < 1) return toast('Choisis au moins un jour avant la date limite.');

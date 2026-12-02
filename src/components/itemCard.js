@@ -27,7 +27,7 @@ export function itemCard(item, { showDate = false } = {}) {
   }
 
   return `
-  <article class="card ${item.done ? 'is-done' : ''} ${missed ? 'is-missed' : ''} ${hotExam ? 'is-exam' : ''} ${!item.done && !missed ? `prio-${esc(item.priority)}` : ''}" data-id="${esc(item.id)}" style="--subject:${esc(color)}">
+  <article class="card ${item.done ? 'is-done' : ''} ${missed ? 'is-missed' : ''} ${hotExam ? 'is-exam' : ''} ${item.quick ? 'is-quick' : ''} ${!item.done && !missed ? `prio-${esc(item.priority)}` : ''}" data-id="${esc(item.id)}" style="--subject:${esc(color)}">
     <button class="check" data-action="toggle" aria-label="${item.done ? 'Marquer comme non fait' : missed ? 'Pas fait — marquer comme fait' : 'Marquer comme fait'}" aria-pressed="${item.done}">${missed ? icons.cross : icons.check}</button>
     <div class="card-body" data-action="edit">
       <div class="card-title">${esc(item.title)}</div>
@@ -36,6 +36,7 @@ export function itemCard(item, { showDate = false } = {}) {
     <div class="card-tags" data-action="edit">
       ${countdown}
       ${partTag}
+      ${item.quick ? '<span class="tag tag-quick">⚡ Rapide</span>' : ''}
       <span class="tag tag-${esc(item.type)}">${TYPES[item.type].label}</span>
       ${item.priority === 'haute' ? `<span class="tag tag-haute">${PRIORITIES.haute}</span>` : ''}
     </div>

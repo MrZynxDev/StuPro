@@ -64,9 +64,12 @@ export function mascotMessages(state, now = new Date()) {
     .sort((a, b) => PRIO[a.priority] - PRIO[b.priority] || (a.time || '99').localeCompare(b.time || '99'));
   if (todo.length) {
     const n = todo.length;
+    const quickN = todo.filter((i) => i.quick).length;
     msgs.push({
       mood: 'happy',
-      text: `Aujourd’hui : ${n === 1 ? '1 chose' : `${n} choses`} à faire. Commence par « ${todo[0].title} ».`,
+      text: `Aujourd’hui : ${n === 1 ? '1 chose' : `${n} choses`} à faire${
+        quickN ? ` (dont ${quickN} rapide${quickN > 1 ? 's' : ''} ⚡)` : ''
+      }. Commence par « ${todo[0].title} ».`,
       date: today,
     });
   } else if (todayAll.length) {

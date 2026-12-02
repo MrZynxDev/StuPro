@@ -50,12 +50,13 @@ function itemClasses(it, today) {
     it.done ? 'is-done' : '',
     missed ? 'is-missed' : '',
     isHotExam(it, today) ? 'is-exam' : '',
+    it.quick && !it.done && !missed ? 'is-quick' : '',
     !it.done && !missed ? `prio-${it.priority}` : '',
   ].join(' ');
 }
 
 function chipHtml(it, today) {
-  const mark = it.done ? '✓' : isMissed(it) ? '✗' : isHotExam(it, today) ? '🔥' : '';
+  const mark = it.done ? '✓' : isMissed(it) ? '✗' : isHotExam(it, today) ? '🔥' : it.quick ? '⚡' : '';
   return `<span class="chip ${itemClasses(it, today)}" style="--subject:${esc(subjectColor(it.subject))}">${
     mark ? `<b class="mark">${mark}</b>` : ''
   }<span class="chip-text">${esc(it.subject || it.title)}</span>${
@@ -64,7 +65,7 @@ function chipHtml(it, today) {
 }
 
 function dotHtml(it, today) {
-  const glyph = isMissed(it) ? '✗' : isHotExam(it, today) ? '🔥' : '';
+  const glyph = isMissed(it) ? '✗' : isHotExam(it, today) ? '🔥' : it.quick && !it.done ? '⚡' : '';
   return `<i style="--subject:${esc(subjectColor(it.subject))}" class="${itemClasses(it, today)}">${glyph}</i>`;
 }
 
@@ -134,6 +135,7 @@ export function renderCalendar() {
         <span><i class="lg-dot"></i> Devoir / Étude</span>
         <span><i class="lg-dot lg-hot"></i> Important</span>
         <span><i class="lg-dot lg-low"></i> Peu important</span>
+        <span><b class="lg-quick">⚡</b> Rapide</span>
       </div>
     </section>
 

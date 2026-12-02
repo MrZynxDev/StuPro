@@ -1451,3 +1451,43 @@ a,
     animation: none !important;
   }
 }
+
+/* ---------- Tâche rapide ⚡ ---------- */
+.quick-toggle em {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--muted);
+}
+.quick-toggle input:checked ~ span:last-child {
+  color: var(--accent);
+}
+.tag-quick {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+}
+.card.is-quick {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.card.is-quick .card-title {
+  font-size: 15px;
+}
+.dots i.is-quick {
+  width: auto;
+  height: auto;
+  background: none;
+  box-shadow: none;
+  animation: none;
+  font-style: normal;
+  font-size: 10px;
+  line-height: 8px;
+  color: var(--subject);
+}
+.chip.is-quick .mark {
+  color: var(--accent);
+}
+.lg-quick {
+  font-size: 12px;
+  color: var(--accent);
+}
